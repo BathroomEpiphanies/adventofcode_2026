@@ -11,11 +11,9 @@ def parse_input(file_handle:TextIOWrapper) -> list[int]:
 
 def part1(problem_input:list[int]) -> int:
     counter = Counter(problem_input)
-    product = reduce(mul, (n for n,_ in counter.most_common(3)))
-    return product
+    return reduce(mul, (n for n,_ in counter.most_common(3)))
 
 
 def part2(problem_input:list[int]) -> int:
     counter = Counter(problem_input)
-    product = reduce(mul, (n for n,_ in counter.most_common()[-3:]))
-    return product
+    return reduce(mul, (n for n,_ in counter.most_common()[-3:]))
