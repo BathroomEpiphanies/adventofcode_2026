@@ -1,0 +1,97 @@
+from __future__ import annotations
+from io import TextIOWrapper
+
+from itertools import product
+from collections import deque
+
+
+def parse_input(file_handle:TextIOWrapper) -> list[str]:
+    return [b[1:-1] for b in file_handle.readline().strip().split(' ')]
+
+
+class Display:
+    
+    value:int
+    
+    def __init__(self, value:int) -> None:
+        self.value = value
+    
+    def __hash__(self) -> int:
+        return hash(self.value)
+    
+    def append(self, value:str) -> Display:
+        if self.value == 0:
+            return Display(int(value))
+        else:
+            return Display(int(str(self.value)+value))
+    
+    def mul(self, value:int) -> Display:
+        return Display(self.value*value)
+    
+    def div(self, value:int) -> Display:
+        return Display(self.value//value)
+    
+    def sub(self, a:str, b:str) -> Display:
+        return Display(int(str(self.value).replace(a, b)))
+    
+    def oct(self) -> Display:
+        return Display(int(f'{self.value:o}', 10))
+    
+    def bsp(self) -> Display:
+        if self.value<10:
+            return Display(0)
+        else:
+            return Display(int(str(self.value)[:-1]))
+
+
+def part1(problem_input:list[str]) -> int:
+    possibilities:set[int] = set()
+    for buttons in product(problem_input, repeat=3):
+        display = Display(0)
+        for b in buttons:
+            if b[0]=='*':
+                display = display.mul(int(b[1:]))
+            elif b[0]=='/':
+                display = display.div(int(b[1:]))
+            elif '->' in b:
+                c,d = b.split('->')
+                display = display.sub(c, d)
+            elif b == 'oct':
+                display = display.oct()
+            elif b == 'bksp':
+                display = display.bsp()
+            else:
+                display = display.append(b)
+        possibilities.add(display.value)
+    return sum(possibilities)
+
+
+def part2(problem_input:list[str]) -> int:
+    #possibilities:set[Display] = set()
+    possibilities:set[int] = set()
+    queue:deque[Display] = deque()
+    display = Display(0)
+    #possibilities.add(display)
+    possibilities.add(0)
+    queue.append(display)
+    while queue:
+        display = queue.popleft()
+        #print(len(queue), display.value)
+        for b in problem_input:
+            if b[0]=='*':
+                display_ = display.mul(int(b[1:]))
+            elif b[0]=='/':
+                display_ = display.div(int(b[1:]))
+            elif '->' in b:
+                c,d = b.split('->')
+                display_ = display.sub(c, d)
+            elif b == 'oct':
+                display_ = display.oct()
+            elif b == 'bksp':
+                display_ = display.bsp()
+            else:
+                display_ = display.append(b)
+            if display_.value not in possibilities and display_.value<10000:
+                possibilities.add(display_.value)
+                queue.append(display_)
+    return sum(d for d in possibilities)
